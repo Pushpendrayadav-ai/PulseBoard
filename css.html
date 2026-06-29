@@ -1,0 +1,164 @@
+/* ============================================
+   PulseBoard styles
+   keeping it simple, mostly just overriding
+   bootstrap defaults where i needed to
+   ============================================ */
+
+body {
+  background-color: #f4f5f7; /* light grey bg for the whole page */
+  font-family: Arial, Helvetica, sans-serif; /* didnt bother importing a font */
+}
+
+.dashboard-wrapper {
+  min-height: 100vh;
+}
+
+
+/* ============ SIDEBAR ============ */
+/* dark navy sidebar like in the screenshot */
+.sidebar {
+  background-color: #11142a;
+  width: 230px;
+  min-height: 100vh;
+}
+
+/* the little green dot next to the logo, just says "system is alive" */
+.live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #2ecc71;
+  display: inline-block;
+}
+
+/* sidebar links - overriding bootstrap list-group so it looks dark */
+.sidebar .list-group-item {
+  background-color: transparent;
+  color: #b8bcd4;
+  border: none;
+  padding: 10px 12px;
+  margin-bottom: 4px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+.sidebar .list-group-item:hover {
+  background-color: #1c2040;
+  color: white;
+}
+
+/* the currently selected page (Overview) */
+.sidebar .list-group-item.active {
+  background-color: #2d3470;
+  color: white;
+  font-weight: bold;
+}
+
+
+/* ============ MAIN CONTENT ============ */
+.main-content {
+  background-color: #f4f5f7;
+}
+
+
+/* ============ METRIC CARDS ============ */
+.metric-card {
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.metric-label {
+  font-size: 0.75rem;
+  color: #8a8d99;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.metric-value {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.metric-progress {
+  height: 6px;
+  border-radius: 10px;
+}
+
+.metric-sub {
+  font-size: 0.8rem;
+  margin-bottom: 0;
+}
+
+
+/* ============ SERVICES LIST ============ */
+.service-row {
+  border: none !important; /* had to use important bc bootstrap kept adding borders, probably not the "right" way to fix it but it works */
+  padding: 10px 4px;
+  color: #212529;
+  cursor: pointer;
+}
+
+.service-row:hover {
+  background-color: #f1f2f6;
+  border-radius: 6px;
+}
+
+/* the colored dots before each service name */
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 8px;
+}
+
+.dot-green {
+  background-color: #2ecc71;
+}
+
+.dot-yellow {
+  background-color: #f1c40f;
+}
+
+.dot-red {
+  background-color: #e74c3c;
+}
+
+
+/* ============ ALERTS PANEL ============ */
+.alert-item {
+  border-bottom: 1px solid #eee;
+  padding-bottom: 10px;
+}
+
+
+/* ============ SKELETON LOADING STATE ============ */
+/* this gets applied via JS when refresh is clicked.
+   basically just a grey animated block instead of real content */
+.skeleton {
+  background: linear-gradient(90deg, #e2e2e2 25%, #f0f0f0 50%, #e2e2e2 75%);
+  background-size: 200% 100%;
+  animation: skeletonLoading 1.2s infinite;
+  border-radius: 4px;
+  color: transparent !important; /* hides the text but keeps the space */
+}
+
+@keyframes skeletonLoading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+
+/* ============ RESPONSIVE STUFF ============ */
+/* on small screens stack the sidebar on top instead of beside */
+@media (max-width: 768px) {
+  .dashboard-wrapper {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    min-height: auto;
+  }
+}

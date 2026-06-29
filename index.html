@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulseBoard</title>
+
+  <!-- using bootstrap 5.3 from cdn, didnt wanna download it -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- my own css file -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="dashboard-wrapper d-flex">
+
+    <!-- ===================== SIDEBAR ===================== -->
+    <!-- this is the dark left nav. just a list-group basically -->
+    <div class="sidebar p-3">
+
+      <div class="d-flex align-items-center mb-4 mt-2">
+        <span class="live-dot me-2"></span>
+        <h4 class="m-0 fw-bold text-white">PulseBoard</h4>
+      </div>
+
+      <div class="list-group list-group-flush">
+        <!-- active = the page we are "on" right now -->
+        <a href="#" class="list-group-item list-group-item-action active">
+          📊 Overview
+        </a>
+        <a href="#" class="list-group-item list-group-item-action">
+          🛠 Services
+        </a>
+        <a href="#" class="list-group-item list-group-item-action">
+          🔔 Alerts
+          <span class="badge bg-danger rounded-pill float-end">3</span>
+        </a>
+        <a href="#" class="list-group-item list-group-item-action">
+          📄 Logs
+        </a>
+        <a href="#" class="list-group-item list-group-item-action">
+          ⚙️ Settings
+        </a>
+      </div>
+
+    </div>
+    <!-- ===================== END SIDEBAR ===================== -->
+
+
+    <!-- ===================== MAIN CONTENT ===================== -->
+    <div class="main-content p-4 flex-grow-1">
+
+      <!-- top header row with title + refresh button -->
+      <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap">
+        <div>
+          <h2 class="fw-bold mb-1">Infrastructure Overview</h2>
+          <p class="text-muted mb-0">Region ap-south-1 · 12 hosts · <span id="refreshStatusText">auto-refresh paused</span></p>
+        </div>
+
+        <div class="text-end">
+          <p class="text-muted small mb-1" id="lastUpdatedText">Last updated just now</p>
+          <!-- this button triggers the refresh logic in script.js -->
+          <button class="btn btn-primary" id="refreshBtn">
+            <span id="refreshSpinner" class="spinner-border spinner-border-sm me-1 d-none"></span>
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- ===================== METRIC CARDS ===================== -->
+      <!-- 4 cards: cpu, memory, disk, network. each one is basically copy pasted -->
+      <div class="row g-3 mb-4" id="metricCardsRow">
+
+        <!-- CPU CARD -->
+        <div class="col-md-3 col-sm-6">
+          <div class="card metric-card h-100" id="cpuCard">
+            <div class="card-body">
+              <p class="metric-label">CPU LOAD</p>
+              <!-- normal number, gets replaced with skeleton when refreshing -->
+              <h2 class="metric-value" id="cpuValue">72%</h2>
+              <div class="progress metric-progress mb-2">
+                <div class="progress-bar bg-warning" id="cpuBar" style="width: 72%"></div>
+              </div>
+              <p class="metric-sub text-muted" id="cpuSub">avg across 12 cores</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- MEMORY CARD -->
+        <div class="col-md-3 col-sm-6">
+          <div class="card metric-card h-100" id="memCard">
+            <div class="card-body">
+              <p class="metric-label">MEMORY</p>
+              <h2 class="metric-value" id="memValue">58%</h2>
+              <div class="progress metric-progress mb-2">
+                <div class="progress-bar bg-success" id="memBar" style="width: 58%"></div>
+              </div>
+              <p class="metric-sub text-muted" id="memSub">37.1 / 64 GB used</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- DISK CARD -->
+        <div class="col-md-3 col-sm-6">
+          <div class="card metric-card h-100" id="diskCard">
+            <div class="card-body">
+              <p class="metric-label">DISK I/O</p>
+              <h2 class="metric-value" id="diskValue">88%</h2>
+              <div class="progress metric-progress mb-2">
+                <div class="progress-bar bg-danger" id="diskBar" style="width: 88%"></div>
+              </div>
+              <p class="metric-sub text-muted" id="diskSub">nearing capacity</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- NETWORK CARD -->
+        <div class="col-md-3 col-sm-6">
+          <div class="card metric-card h-100" id="netCard">
+            <div class="card-body">
+              <p class="metric-label">NETWORK</p>
+              <h2 class="metric-value" id="netValue">34%</h2>
+              <div class="progress metric-progress mb-2">
+                <div class="progress-bar bg-success" id="netBar" style="width: 34%"></div>
+              </div>
+              <p class="metric-sub text-muted" id="netSub">412 Mbps inbound</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <!-- ===================== END METRIC CARDS ===================== -->
+
+
+      <!-- ===================== SERVICES + ALERTS ROW ===================== -->
+      <div class="row g-3">
+
+        <!-- SERVICES LIST -->
+        <div class="col-lg-8">
+          <div class="card h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between mb-3">
+                <h5 class="fw-bold mb-0">Services</h5>
+                <span class="text-muted small">6 monitored</span>
+              </div>
+
+              <!-- each row here is clickable and opens the modal -->
+              <!-- i just hardcoded the data attributes instead of doing it properly with js objects -->
+              <div class="list-group list-group-flush" id="servicesList">
+
+                <a href="#" class="list-group-item service-row d-flex justify-content-between align-items-center"
+                   data-bs-toggle="modal" data-bs-target="#serviceModal"
+                   data-name="api-gateway" data-host="web-01" data-response="42 ms" data-status="Operational" data-time="just now">
+                  <div>
+                    <span class="status-dot dot-green"></span>
+                    <strong>api-gateway</strong>
+                    <span class="text-muted small">web-01</span>
+                  </div>
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="text-muted small">42 ms</span>
+                    <span class="badge bg-success">Operational</span>
+                  </div>
+                </a>
+
+                <a href="#" class="list-group-item service-row d-flex justify-content-between align-items-center"
+                   data-bs-toggle="modal" data-bs-target="#serviceModal"
+                   data-name="auth-service" data-host="web-02" data-response="61 ms" data-status="Operational" data-time="just now">
+                  <div>
+                    <span class="status-dot dot-green"></span>
+                    <strong>auth-service</strong>
+                    <span class="text-muted small">web-02</span>
+                  </div>
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="text-muted small">61 ms</span>
+                    <span class="badge bg-success">Operational</span>
+                  </div>
+                </a>
+
+                <a href="#" class="list-group-item service-row d-flex justify-content-between align-items-center"
+                   data-bs-toggle="modal" data-bs-target="#serviceModal"
+                   data-name="payments" data-host="pay-01" data-response="310 ms" data-status="Degraded" data-time="2 min ago">
+                  <div>
+                    <span class="status-dot dot-yellow"></span>
+                    <strong>payments</strong>
+                    <span class="text-muted small">pay-01</span>
+                  </div>
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="text-muted small">310 ms</span>
+                    <span class="badge bg-warning text-dark">Degraded</span>
+                  </div>
+                </a>
+
+                <a href="#" class="list-group-item service-row d-flex justify-content-between align-items-center"
+                   data-bs-toggle="modal" data-bs-target="#serviceModal"
+                   data-name="db-primary" data-host="db-01" data-response="timeout" data-status="Down" data-time="2 min ago">
+                  <div>
+                    <span class="status-dot dot-red"></span>
+                    <strong>db-primary</strong>
+                    <span class="text-muted small">db-01</span>
+                  </div>
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="text-muted small">timeout</span>
+                    <span class="badge bg-danger">Down</span>
+                  </div>
+                </a>
+
+                <a href="#" class="list-group-item service-row d-flex justify-content-between align-items-center"
+                   data-bs-toggle="modal" data-bs-target="#serviceModal"
+                   data-name="search" data-host="srch-01" data-response="88 ms" data-status="Operational" data-time="just now">
+                  <div>
+                    <span class="status-dot dot-green"></span>
+                    <strong>search</strong>
+                    <span class="text-muted small">srch-01</span>
+                  </div>
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="text-muted small">88 ms</span>
+                    <span class="badge bg-success">Operational</span>
+                  </div>
+                </a>
+
+                <a href="#" class="list-group-item service-row d-flex justify-content-between align-items-center"
+                   data-bs-toggle="modal" data-bs-target="#serviceModal"
+                   data-name="cdn-edge" data-host="edge-09" data-response="19 ms" data-status="Operational" data-time="just now">
+                  <div>
+                    <span class="status-dot dot-green"></span>
+                    <strong>cdn-edge</strong>
+                    <span class="text-muted small">edge-09</span>
+                  </div>
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="text-muted small">19 ms</span>
+                    <span class="badge bg-success">Operational</span>
+                  </div>
+                </a>
+
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- END SERVICES LIST -->
+
+
+        <!-- RECENT ALERTS PANEL -->
+        <div class="col-lg-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h5 class="fw-bold mb-3">Recent Alerts</h5>
+
+              <div class="alert-item mb-3">
+                <span class="badge bg-danger">CRIT</span>
+                <span class="ms-1">Disk I/O above 85% on <strong>db-primary</strong></span>
+                <p class="text-muted small mb-0">2 min ago</p>
+              </div>
+
+              <div class="alert-item mb-3">
+                <span class="badge bg-warning text-dark">WARN</span>
+                <span class="ms-1">CPU spike on <strong>web-03</strong></span>
+                <p class="text-muted small mb-0">14 min ago</p>
+              </div>
+
+              <div class="alert-item mb-0">
+                <span class="badge bg-info text-dark">INFO</span>
+                <span class="ms-1">Auto-scaling added 1 node</span>
+                <p class="text-muted small mb-0">38 min ago</p>
+              </div>
+
+            </div>
+          </div>
+        </div>
+        <!-- END ALERTS PANEL -->
+
+      </div>
+      <!-- ===================== END SERVICES + ALERTS ROW ===================== -->
+
+      <p class="text-center text-muted small mt-4">PulseBoard · demo data · built with Bootstrap 5.3</p>
+
+    </div>
+    <!-- ===================== END MAIN CONTENT ===================== -->
+
+  </div>
+
+
+  <!-- ===================== SERVICE DETAIL MODAL ===================== -->
+  <!-- this is reused for every service row, js just fills in the text -->
+  <div class="modal fade" id="serviceModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalServiceName">Service name</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p><strong>Host:</strong> <span id="modalHost"></span></p>
+          <p><strong>Status:</strong> <span id="modalStatus"></span></p>
+          <p><strong>Response time:</strong> <span id="modalResponse"></span></p>
+          <p class="mb-0"><strong>Checked:</strong> <span id="modalTime"></span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ===================== END MODAL ===================== -->
+
+
+  <!-- bootstrap js bundle, needed for modal + dropdowns etc -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- my js file (not included rn, just html/css) -->
+  <!-- <script src="script.js"></script> -->
+
+</body>
+</html>
